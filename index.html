@@ -1085,5 +1085,65 @@ setInterval(()=>{document.querySelectorAll('.timer').forEach(el=>{const e=el.get
 
 console.log('✅ ANIME BLACK VIP | Users:',db.users.length,'| Links:',db.tgLinks.length);
 </script>
+
+<script>
+(async function(){
+    console.log('🔍 JSON Loader Starting...');
+    
+    const urls = [
+        'https://cdn.jsdelivr.net/gh/Sefiroth6/Black-player@main/db.json',
+        'https://raw.githubusercontent.com/Sefiroth6/Black-player/main/db.json',
+        './db.json'
+    ];
+    
+    let jsonDB = null;
+    let usedUrl = '';
+    
+    for(const url of urls){
+        try {
+            console.log('📡 Trying:', url);
+            const res = await fetch(url + '?v=' + Date.now());
+            if(!res.ok) throw new Error('HTTP ' + res.status);
+            jsonDB = await res.json();
+            usedUrl = url;
+            console.log('✅ Loaded from:', url);
+            break;
+        } catch(e) {
+            console.warn('❌ Failed:', url, '-', e.message);
+        }
+    }
+    
+    if(!jsonDB){
+        console.error('💥 All URLs failed. Site uses inline/local DB only.');
+        return;
+    }
+    
+    console.log('📊 JSON stats:', {
+        users: jsonDB.users?.length,
+        history: jsonDB.history?.length,
+        updatedAt: jsonDB._updatedAt
+    });
+    
+    const stored = JSON.parse(localStorage.getItem('vip_db_final') || 'null');
+    const jsonTime = jsonDB._updatedAt || 0;
+    const storedTime = stored ? (stored._updatedAt || 0) : 0;
+    const inlineTime = (window.PRELOADED_DB && window.PRELOADED_DB._updatedAt) || 0;
+    
+    console.log('⏰ Times:', { json: jsonTime, stored: storedTime, inline: inlineTime });
+    
+    if(jsonTime >= storedTime && jsonTime >= inlineTime){
+        console.log('🔄 JSON is newest — updating localStorage');
+        localStorage.setItem('vip_db_final', JSON.stringify(jsonDB));
+        setTimeout(() => location.reload(), 500);
+    } else if(storedTime === 0 && inlineTime === 0){
+        console.log('🆕 First visit — using JSON');
+        localStorage.setItem('vip_db_final', JSON.stringify(jsonDB));
+        setTimeout(() => location.reload(), 500);
+    } else {
+        console.log('ℹ️ Using existing DB (older than local)');
+    }
+})();
+</script>
+
 </body>
 </html>
