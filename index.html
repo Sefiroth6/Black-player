@@ -1085,29 +1085,5 @@ setInterval(()=>{document.querySelectorAll('.timer').forEach(el=>{const e=el.get
 
 console.log('✅ ANIME BLACK VIP | Users:',db.users.length,'| Links:',db.tgLinks.length);
 </script>
-
-<script>
-(async function(){
-    try {
-        const res = await fetch('./db.json?v=' + Date.now());
-        if(!res.ok) throw new Error('HTTP ' + res.status);
-        const jsonDB = await res.json();
-        const stored = JSON.parse(localStorage.getItem('vip_db_final') || 'null');
-        const jsonTime = jsonDB._updatedAt || 0;
-        const storedTime = stored ? (stored._updatedAt || 0) : 0;
-        const inlineTime = (window.PRELOADED_DB && window.PRELOADED_DB._updatedAt) || 0;
-        if(jsonTime > storedTime && jsonTime > inlineTime){
-            localStorage.setItem('vip_db_final', JSON.stringify(jsonDB));
-            console.log('✅ DB updated from JSON — reloading');
-            location.reload();
-        } else {
-            console.log('ℹ️ Using existing DB');
-        }
-    } catch(e) {
-        console.log('⚠️ JSON fetch failed:', e.message);
-    }
-})();
-</script>
-
 </body>
 </html>
